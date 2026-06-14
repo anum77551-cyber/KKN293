@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UINITRITION - Perhitungan Kebutuhan Gizi Desa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#2E7D32',
+                        accent: '#FBC02D',
+                        customBg: '#F5FFF5',
+                        customText: '#1B4332',
+                        darkBg: '#0B130E',
+                        darkCard: '#132219',
+                        darkBorder: 'rgba(255,255,255,0.08)'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F5FFF5;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5FFF5;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0B130E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2E7D32;
+        }
+        /* Glassmorphism utility */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .dark .glass-card {
+            background: rgba(19, 34, 25, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.02); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 4s ease-in-out infinite;
+        }
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="transition-colors duration-300 text-customText dark:text-gray-100 dark:bg-darkBg overflow-x-hidden">
+
+    <!-- 1. NAVBAR -->
+    <nav class="sticky top-0 z-50 transition-all duration-300 glass-card shadow-sm w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-primary/10 rounded-2xl flex items-center justify-center border border-primary/20">
+                        <svg class="w-8 h-8 text-primary dark:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 22s8-4 10-14c1.5-1.5 3-2 5-2s3.5.5 5 2c0 2-.5 3.5-2 5-10 2-14 10-14 10z"/>
+                            <path d="M14 14c.5-1.5 1-3 2.5-4"/>
+                            <path d="M17 17c1-1 1.5-2 2-3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-secondary dark:text-white block leading-none">UINITRITION</span>
+                        <span class="text-xs font-semibold text-primary dark:text-accent tracking-wide uppercase">Gizi Kelompok 293</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-2">
+                    <a href="#beranda" class="px-4 py-2 rounded-xl text-sm font-semibold text-secondary hover:text-primary dark:text-gray-300 dark:hover:text-accent transition">Beranda</a>
+                    <a href="#hitung" class="px-4 py-2 rounded-xl text-sm font-semibold text-secondary hover:text-primary dark:text-gray-300 dark:hover:text-accent transition">Hitung Gizi</a>
+                    <a href="#tim" class="px-4 py-2 rounded-xl text-sm font-semibold text-secondary hover:text-primary dark:text-gray-300 dark:hover:text-accent transition">Tim KKN</a>
+                    <a href="#kontak" class="px-4 py-2 rounded-xl text-sm font-semibold text-secondary hover:text-primary dark:text-gray-300 dark:hover:text-accent transition">Hubungi Kami</a>
+                </div>
+
+                <!-- Right Utility Icons & CTA -->
+                <div class="flex items-center space-x-4">
+                    <!-- Dark Mode Toggle Button -->
+                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-darkCard dark:hover:bg-primary/20 border border-gray-200/50 dark:border-darkBorder transition-all" aria-label="Toggle Dark Mode">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <span id="sun-icon" class="hidden text-accent"><i data-lucide="sun" class="w-5 h-5"></i></span>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <span id="moon-icon" class="text-secondary dark:text-gray-300"><i data-lucide="moon" class="w-5 h-5"></i></span>
+                    </button>
+
+                    <a href="#hitung" class="hidden sm:flex items-center gap-2 bg-gradient-to-r from-primary to-secondary text-white font-semibold py-2.5 px-5 rounded-2xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        <span>Kalkulator</span>
+                    </a>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-gray-100 dark:bg-darkCard border border-gray-200 dark:border-darkBorder text-customText dark:text-white hover:bg-gray-200 transition">
+                        <i id="menu-icon-bars" data-lucide="menu" class="w-6 h-6"></i>
+                        <i id="menu-icon-close" data-lucide="x" class="w-6 h-6 hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Container -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200/50 dark:border-darkBorder bg-white/95 dark:bg-darkBg/95 backdrop-blur-lg transition-all duration-300">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-secondary hover:bg-primary/10 dark:text-gray-200 dark:hover:bg-darkCard transition">Beranda</a>
+                <a href="#hitung" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-secondary hover:bg-primary/10 dark:text-gray-200 dark:hover:bg-darkCard transition">Hitung Gizi</a>
+                <a href="#tim" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-secondary hover:bg-primary/10 dark:text-gray-200 dark:hover:bg-darkCard transition">Tim KKN</a>
+                <a href="#kontak" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-secondary hover:bg-primary/10 dark:text-gray-200 dark:hover:bg-darkCard transition">Hubungi Kami</a>
+                <a href="#hitung" onclick="toggleMobileMenu()" class="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 px-5 rounded-2xl shadow-md transition">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                    <span>Mulai Hitung Gizi</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION -->
+    <section id="beranda" class="relative overflow-hidden pt-12 md:pt-20 lg:pt-28 pb-32 bg-gradient-to-b from-primary/10 via-customBg to-white dark:from-darkCard/30 dark:via-darkBg dark:to-darkBg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Text Area -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary dark:text-accent font-bold text-xs tracking-wider uppercase">
+                        <i data-lucide="sprout" class="w-4 h-4"></i>
+                        <span>Smart Village Health • KKN 293</span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-secondary dark:text-white leading-tight">
+                        Perhitungan Kebutuhan <span class="text-primary dark:text-accent underline decoration-wavy decoration-accent">Gizi</span> Masyarakat Desa
+                    </h1>
+                    <p class="text-lg md:text-xl text-customText/80 dark:text-gray-300 max-w-2xl mx-auto lg:mx-0">
+                        Hitung kebutuhan kalori harian dan dapatkan rekomendasi makanan sehat berbahan lokal yang mudah ditemukan.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#hitung" class="flex items-center justify-center gap-2 px-8 py-4 bg-primary hover:bg-secondary text-white font-bold text-lg rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition duration-300">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                            <span>Hitung Gizi Sekarang</span>
+                        </a>
+                        <a href="#kontak" class="flex items-center justify-center gap-2 px-8 py-4 bg-white hover:bg-gray-50 border-2 border-primary/30 text-secondary dark:bg-darkCard dark:hover:bg-darkCard/80 dark:text-gray-200 dark:border-darkBorder font-bold text-lg rounded-2xl shadow-sm transition duration-300">
+                            <i data-lucide="phone-call" class="w-5 h-5"></i>
+                            <span>Hubungi Posko KKN</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Landscape Area -->
+                <div class="lg:col-span-5 flex justify-center animate-float">
+                    <div class="relative w-full max-w-md aspect-square bg-gradient-to-tr from-primary/20 to-accent/20 dark:from-primary/10 dark:to-accent/5 rounded-[40px] p-6 border border-white/40 dark:border-white/5 shadow-inner">
+                        <!-- Custom Ricefield Landscape SVG -->
+                        <svg class="w-full h-full rounded-[32px] overflow-hidden" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="skyGrad" x1="200" y1="0" x2="200" y2="400" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#93C5FD"/>
+                                    <stop offset="60%" stop-color="#E0F2FE"/>
+                                    <stop offset="100%" stop-color="#F5FFF5"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Sky -->
+                            <rect width="400" height="400" fill="url(#skyGrad)"/>
+                            <!-- Sun -->
+                            <circle cx="300" cy="120" r="45" fill="#FBC02D" opacity="0.95" class="animate-pulse-soft"/>
+                            <!-- Clouds -->
+                            <path d="M50 140 C60 120, 90 120, 100 140 C110 130, 130 130, 140 140 C150 135, 170 145, 170 155 L50 155 Z" fill="#FFFFFF" opacity="0.8"/>
+                            <path d="M220 90 C230 75, 255 75, 265 90 C275 80, 290 85, 295 95 C305 95, 315 105, 310 115 L220 115 Z" fill="#FFFFFF" opacity="0.6"/>
+                            <!-- Mountains -->
+                            <path d="M-50 260 L80 140 L210 260 Z" fill="#1E3F20" opacity="0.3"/>
+                            <path d="M120 260 L260 120 L380 260 Z" fill="#2E7D32" opacity="0.25"/>
+                            <!-- Ricefields Terraces -->
+                            <path d="M0 240 Q100 220, 200 245 T400 230 L400 400 L0 400 Z" fill="#81C784"/>
+                            <path d="M0 280 Q120 260, 240 285 T400 270 L400 400 L0 400 Z" fill="#66BB6A"/>
+                            <path d="M0 320 Q100 305, 200 330 T400 310 L400 400 L0 400 Z" fill="#4CAF50"/>
+                            <path d="M0 360 Q140 345, 280 370 T400 350 L400 400 L0 400 Z" fill="#2E7D32"/>
+                            <!-- Paddy plants -->
+                            <path d="M40 340 L45 310 M40 340 L52 315 M40 340 L35 320 M40 340 L30 325" stroke="#FBC02D" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M120 350 L125 320 M120 350 L132 325 M120 350 L115 330 M120 350 L110 335" stroke="#FBC02D" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M280 360 L285 330 M280 360 L292 335 M280 360 L275 340 M280 360 L270 345" stroke="#FBC02D" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M340 350 L345 320 M340 350 L352 325 M340 350 L335 330 M340 350 L330 335" stroke="#FBC02D" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Farmer Silhouette -->
+                            <g transform="translate(180, 280) scale(0.6)">
+                                <!-- Hat (Caping) -->
+                                <path d="M10 30 L40 5 L70 30 Z" fill="#D84315"/>
+                                <!-- Head -->
+                                <circle cx="40" cy="42" r="8" fill="#FFCC80"/>
+                                <!-- Body -->
+                                <path d="M30 50 L50 50 L55 85 L25 85 Z" fill="#1565C0"/>
+                                <!-- Hoe -->
+                                <path d="M15 45 L15 100" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M5 100 L25 100" stroke="#757575" stroke-width="5" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                        
+                        <!-- Floating Badge -->
+                        <div class="absolute -bottom-4 -right-4 glass-card px-4 py-3 rounded-2xl flex items-center gap-3 border border-primary/20 shadow-lg">
+                            <span class="flex h-3 w-3 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                            </span>
+                            <div class="text-left text-xs font-bold text-customText dark:text-gray-100">
+                                <p>Sistem Aktif</p>
+                                <p class="text-[10px] text-primary dark:text-accent font-medium">KKN Tematik 293</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wave Divider at the bottom -->
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
+            <svg class="relative block w-full h-[80px]" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V0C26.9,8.75,55.05,16.22,83.1,22.81,151.74,38.82,223.47,65.33,321.39,56.44Z" class="fill-white dark:fill-darkBg"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 4. & 5. FORM PERHITUNGAN GIZI & HASIL (DASHBOARD) -->
+    <section id="hitung" class="py-20 bg-customBg dark:bg-darkCard/10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="px-4 py-1.5 rounded-full bg-primary/15 text-primary dark:text-accent font-extrabold text-sm uppercase tracking-wider">Kalkulator Gizi</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-secondary dark:text-white">Formulir Perhitungan Gizi</h2>
+                <p class="text-customText/80 dark:text-gray-300">Gunakan kalkulator medis di bawah ini untuk mengukur BMI, metabolisme energi basal, serta proporsi gizi harian yang presisi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 4. Form Card -->
+                <div class="lg:col-span-5 bg-white dark:bg-darkCard rounded-3xl p-6 md:p-8 shadow-md border border-gray-100 dark:border-darkBorder relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                        <i data-lucide="calculator" class="w-32 h-32 text-primary"></i>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-secondary dark:text-white mb-6 flex items-center gap-2 border-b border-gray-100 dark:border-darkBorder pb-4">
+                        <i data-lucide="clipboard-check" class="text-primary w-5 h-5"></i>
+                        <span>Isi Data Tubuh Anda</span>
+                    </h3>
+
+                    <form id="nutriForm" onsubmit="processCalculation(event)" class="space-y-5">
+                        <!-- Nama -->
+                        <div class="space-y-2">
+                            <label for="calc-name" class="block text-sm font-bold text-customText/90 dark:text-gray-200">Nama</label>
+                            <input type="text" id="calc-name" required placeholder="Contoh: Pak Tani" 
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-darkBorder bg-gray-50/50 dark:bg-darkBg text-customText dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition">
+                        </div>
+
+                        <!-- Umur & Gender -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="calc-age" class="block text-sm font-bold text-customText/90 dark:text-gray-200">Umur</label>
+                                <input type="number" id="calc-age" required min="5" max="110" placeholder="Contoh: 45" 
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-darkBorder bg-gray-50/50 dark:bg-darkBg text-customText dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-bold text-customText/90 dark:text-gray-200">Jenis Kelamin</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-darkBorder cursor-pointer bg-gray-50/50 dark:bg-darkBg hover:bg-primary/5 transition">
+                                        <input type="radio" name="gender" value="pria" checked class="accent-primary">
+                                        <span class="text-sm font-semibold">Pria</span>
+                                    </label>
+                                    <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-darkBorder cursor-pointer bg-gray-50/50 dark:bg-darkBg hover:bg-primary/5 transition">
+                                        <input type="radio" name="gender" value="wanita" class="accent-primary">
+                                        <span class="text-sm font-semibold">Wanita</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Berat Badan & Tinggi Badan -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="calc-weight" class="block text-sm font-bold text-customText/90 dark:text-gray-200">Berat Badan (kg)</label>
+                                <input type="number" id="calc-weight" required min="20" max="250" placeholder="E.g. 62" 
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-darkBorder bg-gray-50/50 dark:bg-darkBg text-customText dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="calc-height" class="block text-sm font-bold text-customText/90 dark:text-gray-200">Tinggi Badan (cm)</label>
+                                <input type="number" id="calc-height" required min="100" max="250" placeholder="E.g. 165" 
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-darkBorder bg-gray-50/50 dark:bg-darkBg text-customText dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition">
+                            </div>
+                        </div>
+
+                        <!-- Tingkat Aktivitas -->
+                        <div class="space-y-2">
+                            <label for="calc-activity" class="block text-sm font-bold text-customText/90 dark:text-gray-200">Tingkat Aktivitas</label>
+                            <select id="calc-activity" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-darkBorder bg-white dark:bg-darkBg text-customText dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition">
+                                <option value="1.2">Ringan (Banyak duduk / Kerja kantoran)</option>
+                                <option value="1.55" selected>Sedang (Aktivitas fisik sedang / Berjalan)</option>
+                                <option value="1.725">Berat (Petani mencangkul / Olahraga berat harian)</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-extrabold py-4 px-6 rounded-2xl shadow-md transition duration-300 flex items-center justify-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5"></i>
+                            <span>Hitung Kebutuhan Gizi</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 5. Area Hasil (Dashboard Card) -->
+                <div class="lg:col-span-7 h-full">
+                    <!-- Placeholder State -->
+                    <div id="results-placeholder" class="bg-white dark:bg-darkCard rounded-3xl p-8 shadow-md border border-gray-100 dark:border-darkBorder flex flex-col items-center justify-center text-center h-[540px] space-y-4">
+                        <div class="p-5 bg-primary/10 rounded-full text-primary dark:text-accent">
+                            <i data-lucide="smile" class="w-16 h-16 animate-bounce"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-secondary dark:text-white">Siap Untuk Memulai?</h4>
+                        <p class="text-customText/70 dark:text-gray-300 max-w-md">Hasil perhitungan status gizi, grafik kalori makro, dan asupan gizi ideal Anda akan muncul secara instan di panel ini setelah Anda mengisi formulir!</p>
+                    </div>
+
+                    <!-- Computed State (Hidden by default) -->
+                    <div id="results-calculated" class="hidden bg-white dark:bg-darkCard rounded-3xl p-6 md:p-8 shadow-md border border-gray-100 dark:border-darkBorder space-y-6">
+                        <div class="flex items-center justify-between border-b border-gray-100 dark:border-darkBorder pb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-secondary dark:text-white">Laporan Analisis Gizi Mandiri</h3>
+                                <p class="text-xs text-primary dark:text-accent font-semibold uppercase tracking-wider mt-1">Nama: <span id="res-name-display" class="font-black"></span></p>
+                            </div>
+                            <button onclick="resetCalculation()" class="text-xs text-red-500 hover:text-red-700 font-bold flex items-center gap-1 transition">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Left Column: BMI & Status -->
+                            <div class="space-y-4">
+                                <!-- BMI Card -->
+                                <div class="bg-gray-50 dark:bg-darkBg/60 p-4 rounded-2xl border border-gray-200/50 dark:border-darkBorder flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs font-bold text-customText/70 dark:text-gray-400 block uppercase">BMI</span>
+                                        <span id="res-bmi" class="text-3xl font-extrabold text-secondary dark:text-white">22.4</span>
+                                    </div>
+                                    <div id="res-bmi-badge" class="px-3 py-1.5 rounded-xl font-extrabold text-xs text-white bg-green-500">
+                                        NORMAL
+                                    </div>
+                                </div>
+
+                                <!-- Calorie Needs Card -->
+                                <div class="bg-gradient-to-tr from-primary/10 to-accent/10 dark:from-primary/5 dark:to-accent/5 p-5 rounded-2xl border border-primary/20 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-extrabold text-primary dark:text-accent uppercase tracking-wider">Kebutuhan Kalori Harian</span>
+                                        <i data-lucide="flame" class="w-5 h-5 text-accent fill-accent animate-pulse"></i>
+                                    </div>
+                                    <span id="res-tdee" class="text-4xl font-black text-secondary dark:text-white mb-1">2.150 <span class="text-sm font-normal text-customText/80 dark:text-gray-300">Kkal/hari</span></span>
+                                    <p class="text-[11px] text-customText/70 dark:text-gray-400">Konsumsi kalori sejumlah ini untuk menjaga berat badan optimal dalam aktivitas Anda sehari-hari.</p>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Interactive SVG Donut Chart -->
+                            <div class="bg-gray-50 dark:bg-darkBg/60 p-4 rounded-2xl border border-gray-200/50 dark:border-darkBorder flex flex-col items-center justify-center">
+                                <span class="text-xs font-bold text-customText/75 dark:text-gray-400 uppercase mb-3">Distribusi Kalori Harian</span>
+                                <div class="relative w-36 h-36">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                                        <!-- BG Circle -->
+                                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E2E8F0" stroke-width="3"/>
+                                        <!-- Karbohidrat (50%) -->
+                                        <circle id="donut-carbs" cx="18" cy="18" r="15.915" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="50 100" stroke-dashoffset="0"/>
+                                        <!-- Lemak (30%) -->
+                                        <circle id="donut-fat" cx="18" cy="18" r="15.915" fill="none" stroke="#FBC02D" stroke-width="3" stroke-dasharray="30 100" stroke-dashoffset="-50"/>
+                                        <!-- Protein (20%) -->
+                                        <circle id="donut-protein" cx="18" cy="18" r="15.915" fill="none" stroke="#F44336" stroke-width="3" stroke-dasharray="20 100" stroke-dashoffset="-80"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span class="text-[10px] uppercase font-bold text-customText/60 dark:text-gray-400">Total</span>
+                                        <span id="donut-total" class="text-sm font-bold text-secondary dark:text-white">2.1K</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3 mt-4 text-[9px] font-bold uppercase tracking-wider">
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#4CAF50] rounded-full inline-block"></span> Karbo</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#FBC02D] rounded-full inline-block"></span> Lemak</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#F44336] rounded-full inline-block"></span> Protein</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bars & Macros -->
+                        <div class="space-y-4 border-t border-gray-100 dark:border-darkBorder pt-6">
+                            <h4 class="text-sm font-bold text-secondary dark:text-white flex items-center gap-2">
+                                <i data-lucide="scale" class="w-4 h-4 text-primary"></i>
+                                <span>Rekomendasi Makronutrisi</span>
+                            </h4>
+
+                            <!-- Carb Progress Bar -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-primary dark:text-accent">Karbohidrat (50%)</span>
+                                    <span id="res-carbs" class="text-secondary dark:text-white">268 Gram</span>
+                                </div>
+                                <div class="w-full bg-gray-100 dark:bg-darkBg h-3.5 rounded-full overflow-hidden">
+                                    <div id="bar-carbs" class="bg-primary h-full rounded-full transition-all duration-1000" style="width: 50%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Protein Progress Bar -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-red-500">Protein (20%)</span>
+                                    <span id="res-protein" class="text-secondary dark:text-white">107 Gram</span>
+                                </div>
+                                <div class="w-full bg-gray-100 dark:bg-darkBg h-3.5 rounded-full overflow-hidden">
+                                    <div id="bar-protein" class="bg-red-500 h-full rounded-full transition-all duration-1000" style="width: 20%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Fat Progress Bar -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-yellow-500">Lemak (30%)</span>
+                                    <span id="res-fat" class="text-secondary dark:text-white">71 Gram</span>
+                                </div>
+                                <div class="w-full bg-gray-100 dark:bg-darkBg h-3.5 rounded-full overflow-hidden">
+                                    <div id="bar-fat" class="bg-yellow-500 h-full rounded-full transition-all duration-1000" style="width: 30%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="bg-primary/5 dark:bg-darkBg border border-primary/20 rounded-2xl p-4 flex gap-3 items-start">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-primary shrink-0 mt-0.5"></i>
+                            <div class="text-xs text-customText/80 dark:text-gray-300">
+                                <span class="font-bold text-secondary dark:text-white block mb-0.5">Catatan Ahli Gizi Kelompok 293:</span>
+                                Target gizi ini dirancang untuk mempertahankan berat badan optimal serta mendukung kelancaran energi aktivitas fisik harian Anda.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. PROFIL ANGGOTA KKN (12 ORANG) -->
+    <section id="tim" class="py-20 bg-white dark:bg-darkBg relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="px-4 py-1.5 rounded-full bg-primary/15 text-primary dark:text-accent font-extrabold text-sm uppercase tracking-wider">Tim KKN</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-secondary dark:text-white">Profil Anggota Kelompok 293</h2>
+                <p class="text-customText/80 dark:text-gray-300">Struktur koordinasi tim pelaksana program pengabdian.</p>
+            </div>
+
+            <!-- TIER 1: KETUA (1 Orang) - Ditampilkan Paling Menonjol di Tengah -->
+            <div class="flex justify-center mb-12">
+                <div class="reveal-element bg-gradient-to-b from-yellow-50 to-white dark:from-darkCard dark:to-darkCard/80 rounded-3xl p-6 shadow-md border-2 border-accent max-w-sm w-full text-center relative overflow-hidden">
+                    <div class="absolute -top-1 right-3 p-1.5 bg-accent text-secondary font-black text-[10px] rounded-b-xl flex items-center gap-1 shadow">
+                        <i data-lucide="crown" class="w-3.5 h-3.5 fill-current"></i> KETUA
+                    </div>
+                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden border-4 border-accent mb-4 shadow-md bg-gray-100 dark:bg-darkBg">
+                        <!-- Foto Ketua -->
+                        <img src="ketua.jpg"><img src="ketua" alt="Foto Ketua" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-lg font-black text-secondary dark:text-white">Dwi Setyawan</h3>
+                    <p class="text-xs font-bold text-accent tracking-wider uppercase mt-1">Ketua Kelompok</p>
+                    <p class="text-xs text-customText/70 dark:text-gray-400 mt-2">Penanggung jawab umum program KKN Tambak 293.</p>
+                </div>
+            </div>
+
+            <!-- TIER 2: SEKRETARIS & BENDAHARA (4 Orang) - Grid 4 Kolom -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- Sekretaris 1 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-primary mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Findha.jpg" alt="Foto Sekretaris 1" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Findha</h4>
+                    <p class="text-[10px] font-extrabold text-primary dark:text-accent uppercase tracking-wider mt-0.5">Sekretaris 1</p>
+                </div>
+
+                <!-- Sekretaris 2 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-primary mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Ayu.jpg" alt="Foto Sekretaris 2" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Ayu</h4>
+                    <p class="text-[10px] font-extrabold text-primary dark:text-accent uppercase tracking-wider mt-0.5">Sekretaris 2</p>
+                </div>
+
+                <!-- Bendahara 1 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-primary mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Suni Aisyah.jpg" alt="Foto Bendahara 1" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Suni</h4>
+                    <p class="text-[10px] font-extrabold text-primary dark:text-accent uppercase tracking-wider mt-0.5">Bendahara 1</p>
+                </div>
+
+                <!-- Bendahara 2 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-primary mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Shela.png" alt="Foto Bendahara 2" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Shela</h4>
+                    <p class="text-[10px] font-extrabold text-primary dark:text-accent uppercase tracking-wider mt-0.5">Bendahara 2</p>
+                </div>
+            </div>
+
+            <!-- TIER 3: DIVISI HUMAS, ACARA, PDD, KONSUMSI (7 Orang) - Grid 4 Kolom di desktop, 1 di HP -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Humas 1 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Fadila.jpg" alt="Foto Humas 1" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Fadhila</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Humas 1</p>
+                </div>
+
+                <!-- Humas 2 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Aqila.jpg" alt="Foto Humas 2" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Aqilla</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Humas 2</p>
+                </div>
+
+                <!-- Acara 1 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Galuh Mutiara Anggun.jpg" alt="Foto Acara 1" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Galuh</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Divisi Acara 1</p>
+                </div>
+
+                <!-- Acara 2 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Sulthon.jpg" alt="Foto Acara 2" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Sulthon</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Divisi Acara 2</p>
+                </div>
+
+                <!-- PDD 1 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Randhy.jpg" alt="Foto PDD 1" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Randhy</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Divisi PDD 1</p>
+                </div>
+
+                <!-- PDD 2 -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="Rintan.png" alt="Foto PDD 2" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Rintan</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Divisi PDD 2</p>
+                </div>
+
+                <!-- Konsumsi -->
+                <div class="reveal-element bg-gray-50 dark:bg-darkCard rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-darkBorder text-center font-sans">
+                    <div class="w-20 h-20 mx-auto rounded-full overflow-hidden border border-gray-200 dark:border-darkBorder mb-3 shadow bg-gray-100 dark:bg-darkBg">
+                        <img src="https://images.unsplash.com/photo-1554151228-14d9def656e4?auto=format&fit=crop&q=80&w=150" alt="Foto Konsumsi" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="text-base font-bold text-secondary dark:text-white">Hanafi</h4>
+                    <p class="text-[10px] font-semibold text-customText/60 dark:text-gray-400 uppercase tracking-wider mt-0.5">Divisi Konsumsi</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. FOOTER & HUBUNGI KAMI -->
+    <footer id="kontak" class="bg-secondary text-white pt-20 pb-10 border-t border-primary/20 relative overflow-hidden">
+        <!-- Floating Paddy Plant Vector in Background -->
+        <div class="absolute bottom-0 right-0 p-10 opacity-5 pointer-events-none">
+            <svg class="w-64 h-64 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M2 22s8-4 10-14c1.5-1.5 3-2 5-2s3.5.5 5 2c0 2-.5 3.5-2 5-10 2-14 10-14 10z"/>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16">
+                <!-- Branding -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2.5 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20">
+                            <svg class="w-8 h-8 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M2 22s8-4 10-14c1.5-1.5 3-2 5-2s3.5.5 5 2c0 2-.5 3.5-2 5-10 2-14 10-14 10z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-black tracking-tight block">UINITRITION</span>
+                            <span class="text-xs font-bold text-accent tracking-wider uppercase">Gizi Mandiri Kelompok 293</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-200/90 leading-relaxed max-w-sm">
+                        Dedikasi nyata program kerja mahasiswa Kelompok KKN 293 dalam meningkatkan kecakapan, wawasan nutrisi, dan kualitas hidup sehat bagi seluruh masyarakat pedesaan Indonesia.
+                    </p>
+                </div>
+
+                <!-- Kontak -->
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="text-lg font-bold border-b border-white/10 pb-2">Kontak Hubung</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3 text-gray-200">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-accent shrink-0"></i>
+                            <span>Kantor Desa Sejahtera Jaya, Kec. Raya Mandiri, Indonesia</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-200">
+                            <i data-lucide="mail" class="w-5 h-5 text-accent shrink-0"></i>
+                            <span>kkn293.desa@gizi.uinitrition.id</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-200">
+                            <i data-lucide="phone" class="w-5 h-5 text-accent shrink-0"></i>
+                            <span>+62 812-3456-7890 (Humas Kelompok 293)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Sosial Media -->
+                <div class="lg:col-span-3 space-y-4">
+                    <h4 class="text-lg font-bold border-b border-white/10 pb-2">Ikuti Kegiatan Kami</h4>
+                    <p class="text-xs text-gray-300">Pantau proses KKN, agenda penyuluhan gizi warga, serta sosialisasi Posyandu melalui media sosial:</p>
+                    <div class="flex gap-3">
+                        <!-- Instagram -->
+                        <a href="#" target="_blank" class="p-2.5 bg-white/10 hover:bg-accent hover:text-secondary rounded-xl transition-all" aria-label="Instagram KKN">
+                            <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <!-- TikTok -->
+                        <a href="#" target="_blank" class="p-2.5 bg-white/10 hover:bg-accent hover:text-secondary rounded-xl transition-all" aria-label="TikTok KKN">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.17-2.89-.74-3.94-1.74-.22-.23-.41-.48-.57-.75v6.56c.02 1.94-.49 3.94-1.73 5.42-1.35 1.7-3.64 2.61-5.77 2.44-2.27-.1-4.52-1.42-5.46-3.51-1.12-2.39-.62-5.45 1.25-7.31 1.45-1.5 3.66-2.12 5.67-1.72V12.2c-1.07-.36-2.33-.1-3.14.73-.83.8-.93 2.15-.31 3.09.58.97 1.83 1.46 2.91 1.19.82-.18 1.45-.89 1.51-1.72.01-2.92 0-5.84.01-8.76v-6.7z"/>
+                            </svg>
+                        </a>
+                        <!-- WhatsApp -->
+                        <a href="https://wa.me/6281234567890?text=Halo%20KKN%20293" target="_blank" class="p-2.5 bg-white/10 hover:bg-accent hover:text-secondary rounded-xl transition-all" aria-label="WhatsApp KKN">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.714-1.458L0 24zm6.59-2.731c1.56.926 3.412 1.414 5.303 1.415 5.535 0 10.04-4.507 10.044-10.047.002-2.684-1.037-5.207-2.93-7.104C17.11 3.635 14.59 2.593 11.996 2.593c-5.539 0-10.043 4.507-10.047 10.05-.001 1.916.498 3.793 1.448 5.4l-.999 3.648 3.73-.978zm11.267-7.632c-.312-.156-1.846-.91-2.122-1.011-.277-.101-.478-.151-.678.151-.2.302-.773.974-.948 1.176-.176.201-.352.226-.664.07-2.828-1.411-4.153-2.502-4.97-3.909-.23-.397-.024-.61.176-.81.18-.18.397-.462.596-.694.198-.231.264-.397.396-.664.133-.266.066-.503-.033-.703-.1-.2-1.846-4.444-1.92-4.621-.073-.17-.144-.146-.198-.146-.051 0-.11 0-.171 0-.111 0-.292.04-.445.206-.153.166-.583.57-.583 1.39s.599 1.611.683 1.724c.083.112 1.177 1.83 2.85 2.555 1.675.725 1.675.483 1.977.453.303-.03.976-.399 1.11-.786.135-.387.135-.72.095-.786-.041-.066-.151-.106-.463-.262z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright area -->
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-300">
+                <p>&copy; 2026 UINITRITION. Dibuat dengan penuh dedikasi oleh Kelompok KKN 293.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="javascript:void(0)" class="hover:text-accent">Kebijakan Privasi</a>
+                    <span>•</span>
+                    <a href="javascript:void(0)" class="hover:text-accent">Syarat & Ketentuan</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // Initialize Lucide Icons on load
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            setupScrollAnims();
+        });
+
+        // 1. Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const barsIcon = document.getElementById('menu-icon-bars');
+            const closeIcon = document.getElementById('menu-icon-close');
+
+            if(menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                barsIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+                barsIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
+        // 2. Dark Mode Toggle
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+
+            if(html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Apply saved theme on initial load
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('sun-icon').classList.remove('hidden');
+            document.getElementById('moon-icon').classList.add('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('sun-icon').classList.add('hidden');
+            document.getElementById('moon-icon').classList.remove('hidden');
+        }
+
+        // 3. Nutrition calculation system
+        function processCalculation(event) {
+            event.preventDefault();
+
+            // Extract input values
+            const nameInput = document.getElementById('calc-name').value.trim();
+            const ageInput = parseInt(document.getElementById('calc-age').value);
+            const genderInput = document.querySelector('input[name="gender"]:checked').value;
+            const weightInput = parseFloat(document.getElementById('calc-weight').value);
+            const heightInput = parseFloat(document.getElementById('calc-height').value);
+            const activityInput = parseFloat(document.getElementById('calc-activity').value);
+
+            // Calculations
+            // Formula Revised Harris-Benedict
+            let bmr = 0;
+            if (genderInput === 'pria') {
+                bmr = 88.362 + (13.397 * weightInput) + (4.799 * heightInput) - (5.677 * ageInput);
+            } else {
+                bmr = 447.593 + (9.247 * weightInput) + (3.098 * heightInput) - (4.330 * ageInput);
+            }
+
+            const tdee = Math.round(bmr * activityInput);
+
+            // BMI Calculation
+            const heightM = heightInput / 100;
+            const bmi = (weightInput / (heightM * heightM)).toFixed(1);
+
+            // BMI status definition
+            let bmiStatus = '';
+            let bmiColorClass = '';
+            if (bmi < 18.5) {
+                bmiStatus = 'KURANG';
+                bmiColorClass = 'bg-yellow-500';
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                bmiStatus = 'NORMAL';
+                bmiColorClass = 'bg-green-500';
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                bmiStatus = 'KELEBIHAN';
+                bmiColorClass = 'bg-orange-500';
+            } else {
+                bmiStatus = 'OBESITAS';
+                bmiColorClass = 'bg-red-500';
+            }
+
+            // Macro nutrient distribution
+            // Carbs: 50% of calorie input, 4 Kcal per gram
+            const carbsG = Math.round((tdee * 0.50) / 4);
+            // Protein: 20% of calorie input, 4 Kcal per gram
+            const proteinG = Math.round((tdee * 0.20) / 4);
+            // Fat: 30% of calorie input, 9 Kcal per gram
+            const fatG = Math.round((tdee * 0.30) / 9);
+
+            // Update UI elements
+            document.getElementById('res-name-display').innerText = nameInput;
+            document.getElementById('res-bmi').innerText = bmi;
+            
+            const badge = document.getElementById('res-bmi-badge');
+            badge.innerText = bmiStatus;
+            badge.className = `px-3 py-1.5 rounded-xl font-extrabold text-xs text-white ${bmiColorClass}`;
+
+            document.getElementById('res-tdee').innerHTML = `${tdee.toLocaleString('id-ID')} <span class="text-sm font-normal text-customText/80 dark:text-gray-300">Kkal/hari</span>`;
+            document.getElementById('res-carbs').innerText = `${carbsG} Gram`;
+            document.getElementById('res-protein').innerText = `${proteinG} Gram`;
+            document.getElementById('res-fat').innerText = `${fatG} Gram`;
+
+            // Adjust SVG Donut text
+            document.getElementById('donut-total').innerText = `${(tdee/1000).toFixed(1)}k`;
+
+            // Toggle results views
+            document.getElementById('results-placeholder').classList.add('hidden');
+            const calculatedBlock = document.getElementById('results-calculated');
+            calculatedBlock.classList.remove('hidden');
+
+            // Scroll calculation layout smoothly
+            calculatedBlock.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Animate progress bars
+            setTimeout(() => {
+                document.getElementById('bar-carbs').style.width = '50%';
+                document.getElementById('bar-protein').style.width = '20%';
+                document.getElementById('bar-fat').style.width = '30%';
+            }, 100);
+        }
+
+        function resetCalculation() {
+            document.getElementById('nutriForm').reset();
+            document.getElementById('results-placeholder').classList.remove('hidden');
+            document.getElementById('results-calculated').classList.add('hidden');
+
+            document.getElementById('bar-carbs').style.width = '0%';
+            document.getElementById('bar-protein').style.width = '0%';
+            document.getElementById('bar-fat').style.width = '0%';
+        }
+
+        // 4. Scroll Animations (Reveal on scroll)
+        function setupScrollAnims() {
+            const elements = document.querySelectorAll('.reveal-element');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            elements.forEach((el) => observer.observe(el));
+        }
+    </script>
+</body>
+</html>
